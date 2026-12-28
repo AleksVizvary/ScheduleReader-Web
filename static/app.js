@@ -150,5 +150,60 @@ function renderHighlights() {
 }
 byId('choose-highlights').addEventListener('click', () => { renderHighlights(); showScreen('highlights', true); });
 
+function responseFilename(response) {
+  const header = response.headers.get('Content-Disposition') || '';
+  const encoded = header.match(/filename\*=UTF-8''([^;]+)/i);
+  if (encoded) {
+    try { return decodeURIComponent(encoded[1]); } catch (_) { /* Fall back to the filename below. */ }
+  }
+  const simple = header.match(/filename="?([^";]+)"?/i);
+  return simple ? simple[1] : `grafik_${state.month}_${state.employee.replaceAll(' ', '_')}.ics`;
+}
 
+byId('generate').addEventListener('click', async () => {
+  state.busy = true;
+  clearResult();
+  setStatus('Tworzę kalendarz…');
+  updateHome();
+  try {
+    const names = Object.fromEntries([...state.selected].filter((name) => state.aliases[name]?.trim()).map((name) => [name, state.aliases[name].trim()]));
+    const response = await postFile('/api/generate', { employee: state.employee, selected_people: [...state.selected], nicknames: names });
+    const blob = await response.blob();
+    const filename = responseFilename(response);
+    state.result = { blob, filename, url: URL.createObjectURL(blob) };
+    byId('result-name').textContent = filename;
+    byId('dialog-file-name').textContent = filename;
+    byId('download-file').href = state.result.url;
+    byId('download-file').download = filename;
+    byId('result-group').hidden = false;
+    setStatus();
+  } catch (error) {
+    setStatus(error.message || 'Nie udało się połączyć z serwerem.', true);
+  } finally {
+    state.busy = false;
+    updateHome();
+  }
+});
+
+byId('show-result').addEventListener('click', () => byId('file-actions').showModal());
+byId('close-actions').addEventListener('click', () => byId('file-actions').close());
+byId('download-file').addEventListener('click', () => byId('file-actions').close());
+byId('share-file').addEventListener('click', async () => {
+  if (!state.result) return;
+  const file = new File([state.result.blob], state.result.filename, { type: 'text/calendar' });
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+    byId('file-actions').close();
+    setStatus('Ta przeglądarka nie obsługuje udostępniania pliku. Wybierz „Zapisz w Plikach”.', true);
+    return;
+  }
+  try {
+    await navigator.share({ files: [file] });
+    byId('file-actions').close();
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      byId('file-actions').close();
+      setStatus('Nie udało się udostępnić pliku.', true);
+    }
+  }
+});
 updateHome();
