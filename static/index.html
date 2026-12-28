@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Grafik</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app" aria-live="off">
+    <section class="screen" id="home" aria-labelledby="home-title">
+      <header class="bar"><h1 id="home-title">Grafik</h1></header>
+      <div class="content">
+        <div class="group">
+          <button type="button" class="row" id="choose-file">
+            <span class="symbol icon-document" aria-hidden="true"></span><span class="row-label">Plik</span>
+            <span class="row-value" id="file-name">Wybierz</span><span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <input type="file" id="file-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <button type="button" class="row" id="choose-person" disabled>
+            <span class="symbol icon-person" aria-hidden="true"></span><span class="row-label">Osoba</span>
+            <span class="row-value" id="person-name">Wybierz</span><span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="row" id="choose-highlights" disabled>
+            <span class="symbol icon-people" aria-hidden="true"></span><span class="row-label">Wyróżnij osoby</span>
+            <span class="row-value" id="highlights-count">Opcjonalnie</span><span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <p class="hint">Wybierz osoby, które chcesz wyróżnić w opisie.</p>
+        <div class="generate-wrap"><button type="button" id="generate" class="generate" disabled>Generuj</button></div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div class="group" id="result-group" hidden>
+          <button type="button" class="row result" id="show-result">
+            <span class="symbol icon-document" aria-hidden="true"></span><span id="result-name" class="result-name"></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="screen" id="people" aria-labelledby="people-title" hidden>
+      <header class="bar"><button type="button" class="back" data-back>‹ Wróć</button><h1 id="people-title">Wybierz osobę</h1></header>
+      <div class="content"><div class="group" id="people-list"></div></div>
+    </section>
+    <section class="screen" id="highlights" aria-labelledby="highlights-title" hidden>
+      <header class="bar"><button type="button" class="back" data-back>‹ Wróć</button><h1 id="highlights-title">Wyróżnij osoby</h1><button type="button" class="done" data-back>Gotowe</button></header>
+      <div class="content"><div class="group" id="highlights-list"></div></div>
+    </section>
+  </main>
+  <dialog id="file-actions" class="actions">
+    <p id="dialog-file-name" class="dialog-title"></p>
+    <button type="button" id="share-file">Udostępnij</button>
+    <a id="download-file" download>Zapisz w Plikach</a>
+    <button type="button" id="close-actions" class="cancel">Anuluj</button>
+  </dialog>
+</body>
+</html>
