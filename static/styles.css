@@ -1,5 +1,18 @@
 :root { color-scheme: light dark; --background: #f2f2f7; --card: #fff; --text: #111; --secondary: #72727b; --separator: #d9d9df; --blue: #007aff; --button: #e4ecfc; }
+html[data-accent="green"] { --blue: #087c50; --button: #def1e8; }
+html[data-accent="purple"] { --blue: #8052ba; --button: #ece5f8; }
+html[data-accent="orange"] { --blue: #a64e00; --button: #fbeadc; }
+html[data-accent="pink"] { --blue: #ba3769; --button: #f8e4ed; }
+html[data-accent="gray"] { --blue: #555d6a; --button: #e5e8ec; }
 @media (prefers-color-scheme: dark) { :root { --background: #000; --card: #1c1c1e; --text: #f5f5f7; --secondary: #a4a4ab; --separator: #38383c; --blue: #5daaff; --button: #17283b; } }
+@media (prefers-color-scheme: dark) {
+  html[data-accent="green"] { --blue: #64d5a1; --button: #12362b; }
+  html[data-accent="purple"] { --blue: #c8a4ff; --button: #2e213f; }
+  html[data-accent="orange"] { --blue: #ffb36b; --button: #3a281b; }
+  html[data-accent="pink"] { --blue: #ff9fbe; --button: #3d202d; }
+  html[data-accent="gray"] { --blue: #c6cbd3; --button: #2c3036; }
+}
+* { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--text); font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 button, input, a { font: inherit; }
 button { cursor: pointer; }
@@ -42,4 +55,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .dialog-title { color: var(--secondary); font-size: 13px; padding: 14px; margin: 0; overflow-wrap: anywhere; }
 .actions button, .actions a { display: block; width: 100%; border: 0; border-top: 1px solid var(--separator); background: transparent; color: var(--blue); padding: 14px; text-decoration: none; cursor: pointer; }
 .actions .cancel { font-weight: 600; }
+.accent-trigger { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; z-index: 1; }
+.accent-trigger span { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--card); }
+.accent-options { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 12px 18px 22px; }
+.accent-options .accent-swatch { display: block; width: 34px; height: 34px; padding: 0; border: 3px solid var(--card); border-radius: 50%; background: var(--swatch); }
+.accent-options .accent-swatch[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
+.accent-swatch[data-accent="blue"] { --swatch: #007aff; } .accent-swatch[data-accent="green"] { --swatch: #087c50; }
+.accent-swatch[data-accent="purple"] { --swatch: #8052ba; } .accent-swatch[data-accent="orange"] { --swatch: #bd5a00; }
+.accent-swatch[data-accent="pink"] { --swatch: #ba3769; } .accent-swatch[data-accent="gray"] { --swatch: #737b87; }
 @media (max-width: 600px) { .actions { position: fixed; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0 auto; } }

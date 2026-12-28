@@ -5,6 +5,7 @@ const screens = ['home', 'people', 'highlights'];
 function showScreen(name, push = false) {
   if (!screens.includes(name)) name = 'home';
   for (const screen of screens) byId(screen).hidden = screen !== name;
+  byId('accent-settings').hidden = name !== 'home';
   if (push) history.pushState({ screen: name }, '');
   window.scrollTo(0, 0);
 }
@@ -16,6 +17,20 @@ function setStatus(message = '', error = false) {
   status.textContent = message;
   status.classList.toggle('error', error);
 }
+
+let selectedAccent = 'blue';
+function setAccent(value) {
+  selectedAccent = value;
+  document.documentElement.dataset.accent = value;
+  document.querySelectorAll('.accent-swatch').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.accent === value));
+  });
+}
+byId('accent-settings').addEventListener('click', () => byId('accent-dialog').showModal());
+byId('close-accent').addEventListener('click', () => byId('accent-dialog').close());
+document.querySelectorAll('.accent-swatch').forEach((button) => button.addEventListener('click', () => {
+  setAccent(button.dataset.accent);
+}));
 
 function clearResult() {
   if (state.result) URL.revokeObjectURL(state.result.url);
@@ -207,3 +222,4 @@ byId('share-file').addEventListener('click', async () => {
   }
 });
 updateHome();
+setAccent(selectedAccent);

@@ -50,6 +50,19 @@
       <div class="content"><div class="group" id="highlights-list"></div></div>
     </section>
   </main>
+  <button type="button" class="accent-trigger" id="accent-settings" aria-label="Wybierz kolor" aria-haspopup="dialog"><span aria-hidden="true"></span></button>
+  <dialog id="accent-dialog" class="actions accent-dialog" aria-labelledby="accent-title">
+    <p id="accent-title" class="dialog-title">Kolor</p>
+    <div class="accent-options" role="group" aria-label="Kolor akcentu">
+      <button type="button" class="accent-swatch" data-accent="blue" aria-label="Niebieski" title="Niebieski"></button>
+      <button type="button" class="accent-swatch" data-accent="green" aria-label="Zielony" title="Zielony"></button>
+      <button type="button" class="accent-swatch" data-accent="purple" aria-label="Fioletowy" title="Fioletowy"></button>
+      <button type="button" class="accent-swatch" data-accent="orange" aria-label="Pomarańczowy" title="Pomarańczowy"></button>
+      <button type="button" class="accent-swatch" data-accent="pink" aria-label="Różowy" title="Różowy"></button>
+      <button type="button" class="accent-swatch" data-accent="gray" aria-label="Szary" title="Szary"></button>
+    </div>
+    <button type="button" id="close-accent" class="cancel">Gotowe</button>
+  </dialog>
   <dialog id="file-actions" class="actions">
     <p id="dialog-file-name" class="dialog-title"></p>
     <button type="button" id="share-file">Udostępnij</button>
