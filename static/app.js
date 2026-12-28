@@ -19,6 +19,7 @@ function setStatus(message = '', error = false) {
 }
 
 let selectedAccent = 'blue';
+try { selectedAccent = JSON.parse(localStorage.getItem('schedulereader.preferences.v1') || '{}').accent || 'blue'; } catch (_) {}
 function setAccent(value) {
   selectedAccent = value;
   document.documentElement.dataset.accent = value;
@@ -30,6 +31,7 @@ byId('accent-settings').addEventListener('click', () => byId('accent-dialog').sh
 byId('close-accent').addEventListener('click', () => byId('accent-dialog').close());
 document.querySelectorAll('.accent-swatch').forEach((button) => button.addEventListener('click', () => {
   setAccent(button.dataset.accent);
+  try { localStorage.setItem('schedulereader.preferences.v1', JSON.stringify({ accent: selectedAccent })); } catch (_) {}
 }));
 
 function clearResult() {
