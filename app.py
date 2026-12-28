@@ -72,8 +72,14 @@ def read_options(employees):
     return employee, selected, {name: value.strip() for name, value in names.items()}
 
 
+@app.errorhandler(ScheduleError)
+def handle_schedule_error(error):
+    return jsonify(error=str(error)), 400
 
 
+@app.errorhandler(RequestEntityTooLarge)
+def handle_large_file(error):
+    return jsonify(error='Plik jest zbyt duży. Maksymalny rozmiar to 10 MB.'), 413
 
 
 @app.after_request
