@@ -1,5 +1,25 @@
 const byId = (id) => document.getElementById(id);
-const state = { file: null, employees: [], month: '', employee: '', selected: new Set(), aliases: {}, result: null, busy: false };
+const preferenceKey = 'schedulereader.preferences.v1';
+const accents = ['blue', 'green', 'purple', 'orange', 'pink', 'gray'];
+
+function readPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid preferences');
+    return {
+      employee: typeof saved.employee === 'string' ? saved.employee : '',
+      selected: Array.isArray(saved.selected) ? saved.selected.filter((name) => typeof name === 'string') : [],
+      aliases: saved.aliases && typeof saved.aliases === 'object' && !Array.isArray(saved.aliases)
+        ? Object.fromEntries(Object.entries(saved.aliases).filter(([, value]) => typeof value === 'string')) : {},
+      accent: accents.includes(saved.accent) ? saved.accent : 'blue',
+    };
+  } catch (_) {
+    return { employee: '', selected: [], aliases: {}, accent: 'blue' };
+  }
+}
+
+const preferences = readPreferences();
+const state = { file: null, employees: [], month: '', employee: '', selected: new Set(), aliases: { ...preferences.aliases }, result: null, busy: false };
 const screens = ['home', 'people', 'highlights'];
 
 function showScreen(name, push = false) {
@@ -18,20 +38,27 @@ function setStatus(message = '', error = false) {
   status.classList.toggle('error', error);
 }
 
-let selectedAccent = 'blue';
-try { selectedAccent = JSON.parse(localStorage.getItem('schedulereader.preferences.v1') || '{}').accent || 'blue'; } catch (_) {}
-function setAccent(value) {
-  selectedAccent = value;
-  document.documentElement.dataset.accent = value;
+function savePreferences() {
+  try {
+    localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+  } catch (_) {
+    setStatus('Nie udało się zapisać ustawień w tej przeglądarce.', true);
+  }
+}
+
+function showAccent() {
+  document.documentElement.dataset.accent = preferences.accent;
   document.querySelectorAll('.accent-swatch').forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.accent === value));
+    button.setAttribute('aria-pressed', String(button.dataset.accent === preferences.accent));
   });
 }
+
 byId('accent-settings').addEventListener('click', () => byId('accent-dialog').showModal());
 byId('close-accent').addEventListener('click', () => byId('accent-dialog').close());
 document.querySelectorAll('.accent-swatch').forEach((button) => button.addEventListener('click', () => {
-  setAccent(button.dataset.accent);
-  try { localStorage.setItem('schedulereader.preferences.v1', JSON.stringify({ accent: selectedAccent })); } catch (_) {}
+  preferences.accent = button.dataset.accent;
+  showAccent();
+  savePreferences();
 }));
 
 function clearResult() {
@@ -112,8 +139,11 @@ function renderPeople() {
     radio.addEventListener('change', () => {
       state.employee = name;
       state.selected.delete(name);
+      preferences.employee = name;
+      preferences.selected = preferences.selected.filter((person) => person !== name);
       clearResult();
       setStatus();
+      savePreferences();
       updateHome();
       history.back();
     });
@@ -139,8 +169,11 @@ function renderHighlights() {
     nameLabel.textContent = name;
     checkbox.addEventListener('change', () => {
       if (checkbox.checked) state.selected.add(name); else state.selected.delete(name);
+      if (checkbox.checked && !preferences.selected.includes(name)) preferences.selected.push(name);
+      if (!checkbox.checked) preferences.selected = preferences.selected.filter((person) => person !== name);
       clearResult();
       setStatus();
+      savePreferences();
       updateHome();
       renderHighlights();
     });
@@ -156,9 +189,11 @@ function renderHighlights() {
       input.setAttribute('aria-label', `Imię zastępcze dla ${name}`);
       input.addEventListener('input', () => {
         state.aliases[name] = input.value;
+        preferences.aliases[name] = input.value;
         clearResult();
         setStatus();
-        });
+        savePreferences();
+      });
       wrapper.append(input);
       row.append(wrapper);
     }
@@ -224,4 +259,4 @@ byId('share-file').addEventListener('click', async () => {
   }
 });
 updateHome();
-setAccent(selectedAccent);
+showAccent();
