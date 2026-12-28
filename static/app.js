@@ -80,5 +80,31 @@ byId('file-input').addEventListener('change', async (event) => {
   }
 });
 
+function renderPeople() {
+  const list = byId('people-list');
+  list.replaceChildren();
+  for (const name of state.employees) {
+    const label = document.createElement('label');
+    label.className = 'person';
+    const title = document.createElement('span');
+    title.textContent = name;
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'employee';
+    radio.checked = state.employee === name;
+    radio.addEventListener('change', () => {
+      state.employee = name;
+      state.selected.delete(name);
+      clearResult();
+      setStatus();
+      updateHome();
+      history.back();
+    });
+    label.append(title, radio);
+    list.append(label);
+  }
+}
+byId('choose-person').addEventListener('click', () => { renderPeople(); showScreen('people', true); });
+
 
 updateHome();
