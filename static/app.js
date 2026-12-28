@@ -106,5 +106,49 @@ function renderPeople() {
 }
 byId('choose-person').addEventListener('click', () => { renderPeople(); showScreen('people', true); });
 
+function renderHighlights() {
+  const list = byId('highlights-list');
+  list.replaceChildren();
+  for (const name of state.employees.filter((person) => person !== state.employee)) {
+    const row = document.createElement('div');
+    row.className = 'highlight';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = state.selected.has(name);
+    checkbox.id = `highlight-${state.employees.indexOf(name)}`;
+    const nameLabel = document.createElement('label');
+    nameLabel.className = 'highlight-name';
+    nameLabel.htmlFor = checkbox.id;
+    nameLabel.textContent = name;
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) state.selected.add(name); else state.selected.delete(name);
+      clearResult();
+      setStatus();
+      updateHome();
+      renderHighlights();
+    });
+    row.append(checkbox, nameLabel);
+    if (checkbox.checked) {
+      const wrapper = document.createElement('label');
+      wrapper.className = 'alias-wrap';
+      wrapper.textContent = 'Imię zastępcze';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 100;
+      input.value = state.aliases[name] || '';
+      input.setAttribute('aria-label', `Imię zastępcze dla ${name}`);
+      input.addEventListener('input', () => {
+        state.aliases[name] = input.value;
+        clearResult();
+        setStatus();
+        });
+      wrapper.append(input);
+      row.append(wrapper);
+    }
+    list.append(row);
+  }
+}
+byId('choose-highlights').addEventListener('click', () => { renderHighlights(); showScreen('highlights', true); });
+
 
 updateHome();
