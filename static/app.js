@@ -110,9 +110,9 @@ byId('file-input').addEventListener('change', async (event) => {
     const info = await (await postFile('/api/inspect')).json();
     state.employees = info.employees;
     state.month = info.month;
-    state.employee = '';
-    state.selected.clear();
-    state.aliases = {};
+    state.employee = info.employees.includes(preferences.employee) ? preferences.employee : '';
+    state.selected = new Set(preferences.selected.filter((name) => info.employees.includes(name) && name !== state.employee));
+    state.aliases = { ...preferences.aliases };
     clearResult();
     setStatus();
   } catch (error) {
