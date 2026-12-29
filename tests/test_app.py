@@ -9,15 +9,15 @@ from openpyxl import Workbook
 from app import app
 
 
-def workbook_bytes(header='GRAFIK STYCZEN 2027'):
+def workbook_bytes(header='GRAFIK STYCZEN 2027', names=('Ala', 'Gosia', 'Ola')):
     workbook = Workbook()
     sheet = workbook.active
     sheet.append([header, None, None, None])
     sheet.append([None, datetime(2027, 1, 2), None, datetime(2027, 1, 3)])
     sheet.append(['Name', 'Shift', 'Hrs', 'Shift'])
-    sheet.append(['Ala', '8-16', 8, '14-21'])
-    sheet.append(['Gosia', '9-17', 8, '15-21'])
-    sheet.append(['Ola', '12-18', 6, 'w'])
+    sheet.append([names[0], '8-16', 8, '14-21'])
+    sheet.append([names[1], '9-17', 8, '15-21'])
+    sheet.append([names[2], '12-18', 6, 'w'])
     sheet.append(['Total Paid', None, None, None])
     file = BytesIO()
     workbook.save(file)
@@ -65,6 +65,43 @@ class WebScheduleTests(unittest.TestCase):
         self.assertIn('OTWARCIE Z G', str(first['description']))
         self.assertIn('4h z O', str(first['description']))
         self.assertIn('ZAMKNIĘCIE Z G', str(second['description']))
+        self.assertIn('Gosia: 9-17', str(first['description']))
+        self.assertIn('Ola: 12-18', str(first['description']))
+        self.assertIn('Gosia: 15-21', str(second['description']))
+        self.assertIn('Ola: w', str(second['description']))
+        self.assertNotIn('\nG: ', str(first['description']))
+        self.assertNotIn('\nO: ', str(first['description']))
+        self.assertNotIn('\nG: ', str(second['description']))
+        self.assertNotIn('\nO: ', str(second['description']))
+
+    def test_selected_person_without_nickname_uses_name_in_highlight_and_list(self):
+        response = self.post_file('/api/generate', options={
+            'employee': 'Ala', 'selected_people': ['Gosia'],
+        })
+        self.assertEqual(response.status_code, 200)
+        events = {event.decoded('dtstart'): event for event in Calendar.from_ical(response.data).walk('VEVENT')}
+        description = str(events[datetime(2027, 1, 2, 8)]['description'])
+        self.assertIn('OTWARCIE Z Gosia', description)
+        self.assertIn('Gosia: 9-17', description)
+
+    def test_calendar_uses_first_names_in_regular_lines_and_aliases_only_in_highlights(self):
+        workbook = workbook_bytes(names=('Ala Nowak', 'Gosia Kowalska', 'Ola Lis'))
+        response = self.post_file('/api/generate', content=workbook, options={
+            'employee': 'Ala Nowak', 'selected_people': ['Gosia Kowalska', 'Ola Lis'],
+            'nicknames': {'Gosia Kowalska': 'G', 'Ola Lis': 'O'},
+        })
+        self.assertEqual(response.status_code, 200)
+        events = {event.decoded('dtstart'): event for event in Calendar.from_ical(response.data).walk('VEVENT')}
+        self.assertEqual(str(events[datetime(2027, 1, 2, 8)]['description']),
+                         'OTWARCIE Z G\n4h z O\nGosia: 9-17\nOla: 12-18\n')
+        self.assertEqual(str(events[datetime(2027, 1, 3, 14)]['description']),
+                         'ZAMKNIĘCIE Z G\nGosia: 15-21\nOla: wolne\n')
+
+        response = self.post_file('/api/generate', content=workbook, options={
+            'employee': 'Ala Nowak', 'selected_people': ['Gosia Kowalska'],
+        })
+        events = {event.decoded('dtstart'): event for event in Calendar.from_ical(response.data).walk('VEVENT')}
+        self.assertIn('OTWARCIE Z Gosia\n', str(events[datetime(2027, 1, 2, 8)]['description']))
 
     def test_person_must_belong_to_uploaded_file(self):
         response = self.post_file('/api/generate', options={'employee': 'Nieznany'})
@@ -98,3 +135,4 @@ class WebScheduleTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
