@@ -245,7 +245,7 @@ byId('share-file').addEventListener('click', async () => {
   const file = new File([state.result.blob], state.result.filename, { type: 'text/calendar' });
   if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
     byId('file-actions').close();
-    setStatus('Ta przeglądarka nie obsługuje udostępniania pliku. Wybierz „Zapisz w Plikach”.', true);
+    setStatus('Ta przeglądarka nie obsługuje udostępniania pliku. Wybierz „Zapisz”.', true);
     return;
   }
   try {
