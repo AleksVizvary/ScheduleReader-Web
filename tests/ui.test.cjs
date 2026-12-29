@@ -7,6 +7,7 @@ const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'static/index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'static/app.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'static/styles.css'), 'utf8');
 
 function makeApp(savedPreferences = null) {
   const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only' });
@@ -153,4 +154,61 @@ test('uszkodzone ustawienia nie blokują aplikacji', () => {
   } finally {
     dom.window.close();
   }
+});
+
+test('każdy kolor pozostaje jedynym zaznaczonym po zamknięciu, otwarciu i odświeżeniu', () => {
+  for (const color of ['blue', 'green', 'purple', 'orange', 'pink', 'gray']) {
+    const first = makeApp();
+    let saved;
+    try {
+      const { document, window } = first;
+      assert.equal(document.querySelector('#accent-dialog [autofocus]').id, 'accent-title');
+      document.getElementById('accent-settings').click();
+      document.querySelector(`.accent-swatch[data-accent="${color}"]`).click();
+      document.getElementById('close-accent').click();
+      document.getElementById('accent-settings').click();
+      const selected = document.querySelectorAll('.accent-swatch[aria-pressed="true"]');
+      assert.equal(selected.length, 1, color);
+      assert.equal(selected[0].dataset.accent, color);
+      assert.equal(document.documentElement.dataset.accent, color);
+      saved = window.localStorage.getItem('schedulereader.preferences.v1');
+    } finally { first.dom.window.close(); }
+    const reopened = makeApp(saved);
+    try {
+      const { document } = reopened;
+      document.getElementById('accent-settings').click();
+      const selected = document.querySelectorAll('.accent-swatch[aria-pressed="true"]');
+      assert.equal(selected.length, 1, color);
+      assert.equal(selected[0].dataset.accent, color);
+      assert.equal(document.documentElement.dataset.accent, color);
+    } finally { reopened.dom.window.close(); }
+  }
+});
+
+test('paleta i interfejs korzystają z tych samych kolorów w obu motywach', () => {
+  const { dom, document } = makeApp();
+  try {
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.append(style);
+    const rules = [...style.sheet.cssRules];
+    const rootRule = rules.find((rule) => rule.selectorText === ':root');
+    const darkRule = rules.find((rule) => rule.conditionText === '(prefers-color-scheme: dark)');
+    const darkRoot = [...darkRule.cssRules].find((rule) => rule.selectorText === ':root');
+    assert.equal(rootRule.style.getPropertyValue('--blue').trim(), 'var(--accent-blue)');
+    for (const color of ['blue', 'green', 'purple', 'orange', 'pink', 'gray']) {
+      const variable = `--accent-${color}`;
+      assert.ok(rootRule.style.getPropertyValue(variable).trim(), `${color}: jasny`);
+      assert.ok(darkRoot.style.getPropertyValue(variable).trim(), `${color}: ciemny`);
+      const swatch = rules.find((rule) => rule.selectorText === `.accent-swatch[data-accent="${color}"]`);
+      assert.equal(swatch.style.getPropertyValue('--swatch').trim(), `var(${variable})`);
+      if (color !== 'blue') {
+        const selected = rules.find((rule) => rule.selectorText === `html[data-accent="${color}"]`);
+        assert.equal(selected.style.getPropertyValue('--blue').trim(), `var(${variable})`);
+      }
+    }
+    for (const media of rules.filter((rule) => rule.conditionText === '(prefers-color-scheme: dark)')) {
+      for (const rule of media.cssRules) assert.equal(rule.style.getPropertyValue('--blue'), '');
+    }
+  } finally { dom.window.close(); }
 });
