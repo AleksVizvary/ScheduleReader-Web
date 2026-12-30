@@ -9,7 +9,7 @@ from zipfile import BadZipFile, ZipFile
 from flask import Flask, jsonify, request, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 
-ENGINE = Path(__file__).resolve().parent / 'engine'
+ENGINE = Path(__file__).resolve().parent / 'engine' / 'program'
 sys.path.insert(0, str(ENGINE))
 from parsing_xlsx import find_employees, find_month, load_schedule, parse_schedule_to_dict
 from setting_calendar import add_days_to_cal
